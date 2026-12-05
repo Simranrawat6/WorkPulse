@@ -1,0 +1,615 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WorkPulse | Workforce Analytics</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            color: #172554;
+        }
+
+        header {
+            background: #172554;
+            color: white;
+            padding: 22px 40px;
+        }
+
+        header h1 {
+            font-size: 28px;
+        }
+
+        header p {
+            margin-top: 6px;
+            color: #cbd5e1;
+        }
+
+        main {
+            padding: 50px 30px;
+            text-align: center;
+        }
+
+        .welcome {
+            background: white;
+            max-width: 750px;
+            margin: auto;
+            padding: 45px;
+            border-radius: 16px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.07);
+        }
+
+        .welcome h2 {
+            font-size: 30px;
+            margin-bottom: 15px;
+        }
+
+        .welcome p {
+            color: #64748b;
+            line-height: 1.7;
+        }
+
+        .status {
+            display: inline-block;
+            margin-top: 25px;
+            padding: 10px 20px;
+            background: #dcfce7;
+            color: #166534;
+            border-radius: 20px;
+        }
+    </style>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+    * {
+        box-sizing: border-box;
+    }
+
+    body {
+        margin: 0;
+        font-family: 'Segoe UI', Arial, sans-serif;
+        background: #f1f5f9;
+        color: #172554;
+    }
+
+    header {
+        background: linear-gradient(135deg, #0f172a, #1e40af);
+        color: white;
+        padding: 30px 6%;
+    }
+
+    header h1 {
+        margin: 0;
+        font-size: 32px;
+    }
+
+    header p {
+        color: #dbeafe;
+    }
+
+    section {
+        background: white;
+        max-width: 1100px !important;
+        margin: 25px auto !important;
+        padding: 25px !important;
+        border-radius: 16px;
+        box-shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
+    }
+
+    h2 {
+        color: #1e3a8a;
+    }
+
+    h3 {
+        font-size: 16px;
+    }
+
+    input, select, textarea {
+        width: 100%;
+        padding: 12px;
+        margin: 7px 0 15px;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        font-size: 14px;
+    }
+
+    button {
+        background: #2563eb;
+        color: white;
+        padding: 11px 18px;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: 600;
+    }
+
+    button:hover {
+        background: #1d4ed8;
+    }
+
+    canvas {
+        max-height: 350px;
+    }
+
+    @media (max-width: 600px) {
+        section {
+            margin: 12px !important;
+            padding: 16px !important;
+        }
+
+        header h1 {
+            font-size: 25px;
+        }
+    }
+</style>
+
+</head>
+
+<body>
+    <header>
+        <h1>WorkPulse</h1>
+        <p>Employee Workload & Productivity Analytics</p>
+    </header>
+
+    <main>
+        <section class="welcome">
+            <h2>Welcome to WorkPulse</h2>
+            <p>
+                A smart workforce management platform
+                designed to manage employee workloads,
+                monitor productivity and track daily work.
+            </p>
+            <div class="status">Project Setup Successful</div>
+        </section>
+    </main>
+    <script>
+    fetch("http://127.0.0.1:5000/api/health")
+        .then(response => response.json())
+        .then(data => {
+            document.querySelector(".status").textContent =
+                "Backend Connected: " + data.status;
+        })
+        .catch(error => {
+            document.querySelector(".status").textContent =
+                "Backend Not Connected";
+        });
+</script>
+<section style="background:white; padding:25px; margin:30px auto; max-width:700px; border-radius:12px; color:#172554;">
+    <section style="max-width:1000px; margin:30px auto; padding:20px; color:#172554;">
+    <h2>WorkPulse Dashboard</h2>
+    <p>Employee workload and productivity overview</p>
+
+    <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:15px;">
+
+        <div style="background:#dbeafe; padding:22px; border-radius:12px;">
+            <h3>Total Employees</h3>
+            <h1 id="statEmployees">0</h1>
+        </div>
+
+        <div style="background:#ede9fe; padding:22px; border-radius:12px;">
+            <h3>Total Tasks</h3>
+            <h1 id="statTasks">0</h1>
+        </div>
+
+        <div style="background:#fef3c7; padding:22px; border-radius:12px;">
+            <h3>Pending Tasks</h3>
+            <h1 id="statPending">0</h1>
+        </div>
+
+        <div style="background:#dcfce7; padding:22px; border-radius:12px;">
+            <h3>Completed Tasks</h3>
+            <h1 id="statCompleted">0</h1>
+        </div>
+        <div style="background:#fce7f3; padding:22px; border-radius:12px;">
+    <h3>In Progress Tasks</h3>
+    <h1 id="statInProgress">0</h1>
+</div>
+
+    </div>
+</section>
+<section style="max-width:1000px; margin:30px auto; padding:20px; color:#172554;">
+    <h2>Employee Workload Analytics</h2>
+    <p>Visual overview of tasks assigned to employees</p>
+
+    <div style="background:white; padding:20px; border-radius:12px;">
+        <canvas id="workloadChart"></canvas>
+    </div>
+</section>
+    <h2>Add New Employee</h2>
+
+    <form id="employeeForm">
+        <input type="text" id="name" placeholder="Employee Name" required
+            style="width:100%; padding:12px; margin:8px 0;">
+
+        <input type="email" id="email" placeholder="Email Address" required
+            style="width:100%; padding:12px; margin:8px 0;">
+
+        <input type="text" id="department" placeholder="Department"
+            style="width:100%; padding:12px; margin:8px 0;">
+
+        <input type="text" id="designation" placeholder="Designation"
+            style="width:100%; padding:12px; margin:8px 0;">
+
+        <button type="submit"
+            style="background:#2563eb; color:white; padding:12px 22px; border:none; border-radius:6px; cursor:pointer;">
+            Add Employee
+        </button>
+    </form>
+
+    <p id="formMessage"></p>
+</section>
+
+<script>
+document.getElementById("employeeForm").addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    const employee = {
+        name: document.getElementById("name").value,
+        email: document.getElementById("email").value,
+        department: document.getElementById("department").value,
+        designation: document.getElementById("designation").value
+    };
+
+    try {
+        const response = await fetch("http://127.0.0.1:5000/api/employees", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(employee)
+        });
+
+        const result = await response.json();
+
+        document.getElementById("formMessage").textContent = result.message;
+
+        if (response.ok) {
+            document.getElementById("employeeForm").reset();
+        }
+    } catch (error) {
+        document.getElementById("formMessage").textContent =
+            "Unable to connect to the backend.";
+    }
+});
+</script>
+<section style="background:white; padding:25px; margin:30px auto; max-width:900px; border-radius:12px; color:#172554;">
+    <h2>Employee Directory</h2>
+<p id="employeeCount" style="color:#64748b; font-size:15px;">
+    Total Employees: 0
+</p>
+
+    <button onclick="loadEmployees()"
+        style="background:#2563eb; color:white; padding:10px 18px; border:none; border-radius:6px; cursor:pointer;">
+        Refresh Employees
+    </button>
+
+    <div id="employeeList" style="margin-top:20px;">
+        Loading employees...
+    </div>
+</section>
+
+<script>
+async function loadEmployees() {
+    const employeeList = document.getElementById("employeeList");
+
+    try {
+        const response = await fetch("http://127.0.0.1:5000/api/employees");
+
+        if (!response.ok) {
+            throw new Error("Could not load employees");
+        }
+
+        const employees = await response.json();
+        document.getElementById("employeeCount").textContent =
+    "Total Employees: " + employees.length;
+        if (employees.length === 0) {
+            employeeList.textContent = "No employees registered yet.";
+            return;
+        }
+
+        employeeList.innerHTML = employees.map(employee => `
+            <div style="padding:15px; margin:10px 0; background:#f1f5f9; border-radius:8px;">
+                <strong>${employee.name}</strong><br>
+                Email: ${employee.email}<br>
+                Department: ${employee.department || "Not specified"}<br>
+                Designation: ${employee.designation || "Not specified"}
+            </div>
+        `).join("");
+
+    } catch (error) {
+        employeeList.textContent = "Unable to load employees.";
+    }
+}
+
+loadEmployees();
+</script>
+<section style="background:white; padding:25px; margin:30px auto; max-width:900px; border-radius:12px; color:#172554;">
+    <h2>Task Management</h2>
+    <p>Assign work to your employees and track their tasks.</p>
+
+    <form id="taskForm">
+        <input type="text" id="taskTitle" placeholder="Task Title" required
+            style="width:100%; padding:12px; margin:8px 0;">
+
+        <textarea id="taskDescription" placeholder="Task Description"
+            style="width:100%; padding:12px; margin:8px 0;"></textarea>
+
+        <label>Assign Employee</label>
+        <select id="taskEmployee" required
+            style="width:100%; padding:12px; margin:8px 0;">
+            <option value="">Select Employee</option>
+        </select>
+
+        <label>Priority</label>
+        <select id="taskPriority"
+            style="width:100%; padding:12px; margin:8px 0;">
+            <option value="Low">Low</option>
+            <option value="Medium" selected>Medium</option>
+            <option value="High">High</option>
+        </select>
+
+        <label>Due Date</label>
+        <input type="date" id="taskDueDate"
+            style="width:100%; padding:12px; margin:8px 0;">
+
+        <button type="submit"
+            style="background:#2563eb; color:white; padding:12px 22px; border:none; border-radius:6px; cursor:pointer;">
+            Assign Task
+        </button>
+    </form>
+
+    <p id="taskMessage"></p>
+
+    <h3>Assigned Tasks</h3>
+    <div id="taskList">Loading tasks...</div>
+</section>
+
+<script>
+async function loadTaskEmployees() {
+    const response = await fetch("http://127.0.0.1:5000/api/employees");
+
+    if (!response.ok) {
+        throw new Error("Could not load employees");
+    }
+
+    const employees = await response.json();
+    const select = document.getElementById("taskEmployee");
+
+    employees.forEach(employee => {
+        const option = document.createElement("option");
+        option.value = employee.id;
+        option.textContent = employee.name;
+        select.appendChild(option);
+    });
+}
+
+async function loadTasks() {
+    const taskList = document.getElementById("taskList");
+
+    try {
+        const response = await fetch("http://127.0.0.1:5000/api/tasks");
+
+        if (!response.ok) {
+            throw new Error("Could not load tasks");
+        }
+
+        const tasks = await response.json();
+        taskList.replaceChildren();
+
+        if (tasks.length === 0) {
+            taskList.textContent = "No tasks assigned yet.";
+            return;
+        }
+
+        tasks.forEach(task => {
+            const card = document.createElement("div");
+            card.style.cssText =
+                "padding:15px; margin:10px 0; background:#f1f5f9; border-radius:8px;";
+
+            const title = document.createElement("strong");
+            title.textContent = task.title;
+
+            const details = document.createElement("p");
+            details.textContent =
+                "Employee: " + task.employee_name +
+                " | Priority: " + task.priority +
+                " | Status: " + task.status +
+                " | Due Date: " + (task.due_date || "Not set");
+
+            const statusLabel = document.createElement("label");
+statusLabel.textContent = "Update Status: ";
+
+const statusSelect = document.createElement("select");
+statusSelect.style.cssText =
+    "padding:8px; margin:8px; border-radius:6px; border:1px solid #cbd5e1;";
+
+["Pending", "In Progress", "Completed"].forEach(status => {
+    const option = document.createElement("option");
+    option.value = status;
+    option.textContent = status;
+    statusSelect.appendChild(option);
+});
+
+statusSelect.value = task.status;
+
+statusSelect.addEventListener("change", async function() {
+    try {
+        const response = await fetch(
+            "http://127.0.0.1:5000/api/tasks/" + task.id,
+            {
+                method: "PUT",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    status: statusSelect.value
+                })
+            }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.message);
+        }
+
+        document.getElementById("taskMessage").textContent =
+            result.message;
+
+        await loadTasks();
+
+    } catch (error) {
+        document.getElementById("taskMessage").textContent =
+            "Unable to update task status: " + error.message;
+
+        await loadTasks();
+    }
+});
+
+statusLabel.appendChild(statusSelect);
+card.append(title, details, statusLabel);
+            taskList.appendChild(card);
+        });
+
+    } catch (error) {
+        taskList.textContent = "Unable to load tasks.";
+    }
+}
+
+document.getElementById("taskForm").addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    const task = {
+        title: document.getElementById("taskTitle").value,
+        description: document.getElementById("taskDescription").value,
+        employee_id: Number(document.getElementById("taskEmployee").value),
+        priority: document.getElementById("taskPriority").value,
+        due_date: document.getElementById("taskDueDate").value || null
+    };
+
+    const message = document.getElementById("taskMessage");
+
+    try {
+        const response = await fetch("http://127.0.0.1:5000/api/tasks", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(task)
+        });
+
+        const result = await response.json();
+        message.textContent = result.message;
+
+        if (response.ok) {
+            document.getElementById("taskForm").reset();
+            await loadTasks();
+        }
+
+    } catch (error) {
+        message.textContent = "Unable to connect to the backend.";
+    }
+});
+
+loadTaskEmployees().catch(() => {
+    document.getElementById("taskMessage").textContent =
+        "Unable to load employees. Please check the backend.";
+});
+
+loadTasks();
+</script>
+<script>
+async function loadDashboardStats() {
+    try {
+        const response = await fetch(
+            "http://127.0.0.1:5000/api/dashboard-stats"
+        );
+
+        if (!response.ok) {
+            throw new Error("Unable to load statistics");
+        }
+
+        const stats = await response.json();
+
+        document.getElementById("statEmployees").textContent =
+            stats.total_employees;
+
+        document.getElementById("statTasks").textContent =
+            stats.total_tasks;
+
+        document.getElementById("statPending").textContent =
+            stats.pending_tasks;
+
+        document.getElementById("statCompleted").textContent =
+            stats.completed_tasks;
+        document.getElementById("statInProgress").textContent =
+    stats.in_progress_tasks;
+
+    } catch (error) {
+        console.error("Dashboard statistics error:", error);
+    }
+}
+
+loadDashboardStats();
+async function loadWorkloadChart() {
+    try {
+        const response = await fetch(
+            "http://127.0.0.1:5000/api/tasks"
+        );
+
+        const tasks = await response.json();
+
+        const employeeTasks = {};
+
+        tasks.forEach(task => {
+            const employee = task.employee_name || "Unassigned";
+
+            if (!employeeTasks[employee]) {
+                employeeTasks[employee] = 0;
+            }
+
+            employeeTasks[employee]++;
+        });
+
+        const ctx = document.getElementById("workloadChart");
+
+        new Chart(ctx, {
+            type: "bar",
+            data: {
+                labels: Object.keys(employeeTasks),
+                datasets: [{
+                    label: "Assigned Tasks",
+                    data: Object.values(employeeTasks),
+                    backgroundColor: "#6366f1"
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            precision: 0
+                        }
+                    }
+                }
+            }
+        });
+
+    } catch (error) {
+        console.error("Workload chart error:", error);
+    }
+}
+
+loadWorkloadChart();
+</script>
+</body>
+</html>

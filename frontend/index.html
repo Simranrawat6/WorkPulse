@@ -171,7 +171,7 @@
         </section>
     </main>
     <script>
-    fetch("http://127.0.0.1:5000/api/health")
+    fetch("http://https://workpulse-backend-pdcr.onrender.com/api/health")
         .then(response => response.json())
         .then(data => {
             document.querySelector(".status").textContent =
@@ -259,7 +259,7 @@ document.getElementById("employeeForm").addEventListener("submit", async functio
     };
 
     try {
-        const response = await fetch("http://127.0.0.1:5000/api/employees", {
+        const response = await fetch("http://https://workpulse-backend-pdcr.onrender.com/api/employees", {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
@@ -301,7 +301,7 @@ async function loadEmployees() {
     const employeeList = document.getElementById("employeeList");
 
     try {
-        const response = await fetch("http://127.0.0.1:5000/api/employees");
+        const response = await fetch("http://https://workpulse-backend-pdcr.onrender.com/api/employees");
 
         if (!response.ok) {
             throw new Error("Could not load employees");
@@ -374,7 +374,7 @@ loadEmployees();
 
 <script>
 async function loadTaskEmployees() {
-    const response = await fetch("http://127.0.0.1:5000/api/employees");
+    const response = await fetch("http://https://workpulse-backend-pdcr.onrender.com/api/employees");
 
     if (!response.ok) {
         throw new Error("Could not load employees");
@@ -395,7 +395,7 @@ async function loadTasks() {
     const taskList = document.getElementById("taskList");
 
     try {
-        const response = await fetch("http://127.0.0.1:5000/api/tasks");
+        const response = await fetch("http://https://workpulse-backend-pdcr.onrender.com/api/tasks");
 
         if (!response.ok) {
             throw new Error("Could not load tasks");
@@ -443,7 +443,7 @@ statusSelect.value = task.status;
 statusSelect.addEventListener("change", async function() {
     try {
         const response = await fetch(
-            "http://127.0.0.1:5000/api/tasks/" + task.id,
+            "http://https://workpulse-backend-pdcr.onrender.com/api/tasks/" + task.id,
             {
                 method: "PUT",
                 headers: {
@@ -498,7 +498,7 @@ document.getElementById("taskForm").addEventListener("submit", async function(ev
     const message = document.getElementById("taskMessage");
 
     try {
-        const response = await fetch("http://127.0.0.1:5000/api/tasks", {
+        const response = await fetch("http://https://workpulse-backend-pdcr.onrender.com/api/tasks", {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
@@ -530,7 +530,7 @@ loadTasks();
 async function loadDashboardStats() {
     try {
         const response = await fetch(
-            "http://127.0.0.1:5000/api/dashboard-stats"
+            "http://https://workpulse-backend-pdcr.onrender.com/api/dashboard-stats"
         );
 
         if (!response.ok) {
@@ -562,7 +562,7 @@ loadDashboardStats();
 async function loadWorkloadChart() {
     try {
         const response = await fetch(
-            "http://127.0.0.1:5000/api/tasks"
+            "http://https://workpulse-backend-pdcr.onrender.com/api/tasks"
         );
 
         const tasks = await response.json();
